@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AR LUCK ROYAL</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --neon: #9d4edd;
+      --neon-bright: #c77dff;
+      --bg-dark: #07030f;
+      --glass: rgba(24, 12, 42, 0.65);
+      --glass-border: rgba(199, 125, 255, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(157, 78, 221, 0.28), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(199, 125, 255, 0.2), transparent 45%),
+        var(--bg-dark);
+      color: #f3e8ff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-orbitron { font-family: 'Orbitron', sans-serif; }
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .neon-text {
+      text-shadow: 0 0 12px rgba(199, 125, 255, 0.75), 0 0 28px rgba(157, 78, 221, 0.55);
+    }
+    .neon-btn {
+      background: linear-gradient(135deg, #7b2cbf, #9d4edd 55%, #c77dff);
+      box-shadow: 0 0 18px rgba(157, 78, 221, 0.55);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s;
+    }
+    .neon-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px rgba(199, 125, 255, 0.85);
+    }
+    .neon-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .grand-glow {
+      border-color: #fbbf24 !important;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.55), inset 0 0 14px rgba(251, 191, 36, 0.18) !important;
+      background: linear-gradient(145deg, rgba(66, 32, 6, 0.75), rgba(30, 12, 48, 0.85)) !important;
+    }
+    .wheel-slot {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.25s;
+    }
+    .wheel-slot.active-highlight {
+      transform: scale(1.08);
+      border-color: #fff !important;
+      box-shadow: 0 0 25px #c77dff, 0 0 40px #9d4edd, inset 0 0 18px rgba(255,255,255,0.4) !important;
+      z-index: 10;
+    }
+    .wheel-slot.won-slot {
+      opacity: 0.38;
+      filter: grayscale(0.75);
+    }
+    .wheel-slot.removed-slot {
+      opacity: 0.25;
+      filter: grayscale(1);
+      text-decoration: line-through;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(157, 78, 221, 0.85), rgba(199, 125, 255, 0.6));
+      color: #fff;
+      box-shadow: 0 0 14px rgba(199, 125, 255, 0.55);
+      border-color: #c77dff;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #120822; }
+    ::-webkit-scrollbar-thumb { background: #7b2cbf; border-radius: 99px; }
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
+  </style>
+</head>
+<body class="pb-12">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 glass border-b border-purple-400/25">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-fuchsia-400 flex items-center justify-center shadow-lg shadow-purple-500/40 font-orbitron font-black text-white text-lg">
+          AR
+        </div>
+        <div>
+          <h1 class="font-orbitron font-black text-base sm:text-xl tracking-wider text-white neon-text leading-none">
+            AR LUCK ROYAL
+          </h1>
+          <p class="text-[10px] sm:text-xs text-purple-300/80 tracking-widest uppercase">Faded Wheel Royale</p>
+        </div>
+      </div>
+
+      <!-- Current Player Info & Controls -->
+      <div class="flex items-center flex-wrap gap-2">
+        <div id="topBalanceBar" class="flex items-center gap-2 bg-black/40 border border-purple-500/30 rounded-xl px-3 py-1.5 text-xs sm:text-sm">
+          <span class="font-semibold text-purple-100 truncate max-w-[110px]" id="navPlayerName">No Player</span>
+          <span class="text-purple-500">|</span>
+          <span class="font-bold text-cyan-300 flex items-center gap-1" title="Diamonds">💎 <span id="navDiamonds">0</span></span>
+          <span class="text-purple-500">|</span>
+          <span class="font-bold text-amber-300 flex items-center gap-1" title="Points">⭐ <span id="navPoints">0</span></span>
+        </div>
+
+        <button onclick="openSwitchModal()" class="neon-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white flex items-center gap-1.5">
+          🔄 Switch Account
+        </button>
+
+        <button id="soundToggleBtn" onclick="toggleSound()" class="glass px-2.5 py-2 rounded-xl text-xs sm:text-sm hover:bg-purple-800/40 transition" title="Toggle Sound">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <button data-tab="wheel" onclick="switchTab('wheel')" class="tab-btn active whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-purple-500/30 text-purple-200 hover:bg-purple-800/30 transition">
+        🎡 Luck Royal
+      </button>
+      <button data-tab="topup" onclick="switchTab('topup')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-purple-500/30 text-purple-200 hover:bg-purple-800/30 transition">
+        💎 Top-Up & Memberships
+      </button>
+      <button data-tab="tasks" onclick="switchTab('tasks')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-purple-500/30 text-purple-200 hover:bg-purple-800/30 transition">
+        📋 Tasks
+      </button>
+      <button data-tab="gift" onclick="switchTab('gift')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-purple-500/30 text-purple-200 hover:bg-purple-800/30 transition">
+        🎁 Gift Player
+      </button>
+      <button data-tab="mailbox" onclick="switchTab('mailbox')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-purple-500/30 text-purple-200 hover:bg-purple-800/30 transition relative">
+        📬 Mailbox
+        <span id="mailBadge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-bold">0</span>
+      </button>
+      <button data-tab="admin" onclick="openAdminTab()" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-amber-500/40 text-amber-200 hover:bg-amber-800/30 transition">
+        🛡️ Admin Panel
+      </button>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-6 space-y-6">
+
+    <!-- BANNER IF NO PLAYER LOGGED IN -->
+    <div id="noPlayerBanner" class="hidden glass rounded-2xl p-8 text-center space-y-4">
+      <div class="text-5xl">🎮</div>
+      <h2 class="font-orbitron text-xl sm:text-2xl font-bold text-white">Welcome to AR LUCK ROYAL</h2>
+      <p class="text-purple-200/80 max-w-md mx-auto text-sm">
+        Start by selecting your account or creating a new player profile (4-digit PIN required). New players always start with 0 Diamonds & 0 Points.
+      </p>
+      <button onclick="openSwitchModal()" class="neon-btn px-6 py-3 rounded-xl font-bold text-white">
+        Select / Create Player Account
+      </button>
+    </div>
+
+    <!-- ================= TAB 1: FADED WHEEL ================= -->
+    <section id="tab-wheel" class="tab-section space-y-6">
+      <div class="glass rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="font-orbitron text-lg sm:text-2xl font-bold text-white neon-text">🎡 Faded Wheel (13 Items)</h2>
+            <p class="text-xs sm:text-sm text-purple-200/80">
+              Remove up to <span class="text-amber-300 font-semibold">2 unwanted items</span> (optional), then spin to win Grand Prizes!
+            </p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="toggleRemoveModeBtn" onclick="toggleRemoveMode()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-rose-400/50 bg-rose-950/40 text-rose-200 hover:bg-rose-900/50 transition">
+              🗑️ Remove Items (<span id="removedCount">0</span>/2)
+            </button>
+            <div class="px-3 py-2 rounded-xl bg-black/40 border border-purple-500/30 text-xs font-semibold">
+              Spins Left: <span id="spinsLeft" class="text-purple-200">13</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 13-Item Wheel Grid -->
+        <div id="wheelGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 mb-6">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Spin Action Panel -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-black/40 border border-purple-500/30 rounded-2xl p-4">
+          <div class="text-center sm:text-left">
+            <div class="text-xs uppercase tracking-wider text-purple-300/80">Next Spin Cost</div>
+            <div class="font-orbitron text-2xl font-black text-cyan-300 flex items-center justify-center sm:justify-start gap-2">
+              💎 <span id="nextSpinCost">9</span>
+              <span class="text-xs font-sans font-normal text-purple-300">(Spin #<span id="nextSpinNum">1</span>/13)</span>
+            </div>
+          </div>
+          <button id="spinBtn" onclick="startSpin()" class="neon-btn w-full sm:w-auto px-10 py-3.5 rounded-2xl font-orbitron font-bold text-base sm:text-lg text-white tracking-wider">
+            SPIN NOW
+          </button>
+        </div>
+      </div>
+
+      <!-- Player Won Items History -->
+      <div class="glass rounded-2xl p-4 sm:p-6">
+        <h3 class="font-orbitron text-base font-bold text-white mb-3">🏆 My Won Items Inventory</h3>
+        <div id="inventoryGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: TOP-UP & MEMBERSHIPS ================= -->
+    <section id="tab-topup" class="tab-section hidden space-y-6">
+      <!-- Direct Top-Ups -->
+      <div class="glass rounded-2xl p-4 sm:p-6">
+        <div class="mb-4">
+          <h2 class="font-orbitron text-lg sm:text-2xl font-bold text-white neon-text">💎 Direct Top-Up (Points ➔ Diamonds)</h2>
+          <p class="text-xs sm:text-sm text-purple-200/80">Strictly requires Points. Free top-ups are disabled.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="topupPacksGrid">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Memberships -->
+      <div class="glass rounded-2xl p-4 sm:p-6">
+        <div class="mb-4">
+          <h2 class="font-orbitron text-lg sm:text-2xl font-bold text-white neon-text">👑 VIP Memberships (5-Day 24h Cycle)</h2>
+          <p class="text-xs sm:text-sm text-purple-200/80">Activate with Points. Claim Day 1 immediately, then every 24 hours!</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5" id="membershipsGrid">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: TASKS ================= -->
+    <section id="tab-tasks" class="tab-section hidden space-y-6">
+      <div class="glass rounded-2xl p-4 sm:p-6">
+        <h2 class="font-orbitron text-lg sm:text-2xl font-bold text-white neon-text mb-1">📋 Daily Tasks</h2>
+        <p class="text-xs sm:text-sm text-purple-200/80 mb-5">Complete tasks and click "Claim Task". Admin will verify and send your reward to your Mailbox.</p>
+        <div id="tasksList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: GIFT PLAYER ================= -->
+    <section id="tab-gift" class="tab-section hidden space-y-6">
+      <div class="glass rounded-2xl p-4 sm:p-6 max-w-2xl mx-auto">
+        <h2 class="font-orbitron text-lg sm:text-2xl font-bold text-white neon-text mb-1">🎁 Gift Another Player</h2>
+        <p class="text-xs sm:text-sm text-purple-200/80 mb-5">Send your Diamonds and/or Points directly to another player's Mailbox.</p>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-purple-200 mb-1.5">Select Recipient Player</label>
+            <select id="giftRecipient" class="w-full bg-black/50 border border-purple-500/40 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-purple-400">
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-cyan-300 mb-1.5">Diamonds to Gift (💎)</label>
+              <input id="giftDiamonds" type="number" min="0" value="0" class="w-full bg-black/50 border border-purple-500/40 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-cyan-400">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-amber-300 mb-1.5">Points to Gift (⭐)</label>
+              <input id="giftPoints" type="number" min="0" value="0" class="w-full bg-black/50 border border-purple-500/40 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-amber-400">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-purple-200 mb-1.5">Message (Optional)</label>
+            <input id="giftMessage" type="text" placeholder="Enjoy your gift!" class="w-full bg-black/50 border border-purple-500/40 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-purple-400">
+          </div>
+          <button onclick="sendPlayerGift()" class="neon-btn w-full py-3 rounded-xl font-bold text-white">
+            🎁 Send Gift to Mailbox
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5: MAILBOX ================= -->
+    <section id="tab-mailbox" class="tab-section hidden space-y-6">
+      <div class="glass rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="font-orbitron text-lg sm:text-2xl font-bold text-white neon-text">📬 Personal Mailbox</h2>
+            <p class="text-xs sm:text-sm text-purple-200/80">Claim gifts from Admin, task rewards, and friends.</p>
+          </div>
+          <button onclick="claimAllMail()" class="neon-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white">
+            ✨ Claim All
+          </button>
+        </div>
+        <div id="mailboxList" class="space-y-3">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 6: ADMIN PANEL ================= -->
+    <section id="tab-admin" class="tab-section hidden space-y-6">
+      <!-- Sub-navigation inside Admin -->
+      <div class="glass rounded-2xl p-4 sm:p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-purple-500/30 pb-4">
+          <div>
+            <h2 class="font-orbitron text-lg sm:text-2xl font-bold text-amber-300 neon-text">🛡️ Admin Control Panel</h2>
+            <p class="text-xs text-purple-200/80">Unlocked via PIN (231015)</p>
+          </div>
+          <button onclick="lockAdmin()" class="px-3 py-1.5 rounded-xl bg-rose-900/50 border border-rose-500/50 text-rose-200 text-xs font-semibold hover:bg-rose-800/60">
+            🔒 Lock Admin
+          </button>
+        </div>
+
+        <!-- 1. Player Balance & Gift Control -->
+        <div class="bg-black/35 border border-purple-500/25 rounded-2xl p-4 space-y-4">
+          <h3 class="font-orbitron text-sm sm:text-base font-bold text-purple-200">👥 Player Balance & Mailbox Gift Control</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <select id="adminPlayerSelect" class="bg-black/60 border border-purple-500/40 rounded-xl px-3 py-2 text-sm text-white"></select>
+            <input id="adminDiaInput" type="number" placeholder="Diamonds amount" value="0" class="bg-black/60 border border-purple-500/40 rounded-xl px-3 py-2 text-sm text-white">
+            <input id="adminPtsInput" type="number" placeholder="Points amount" value="0" class="bg-black/60 border border-purple-500/40 rounded-xl px-3 py-2 text-sm text-white">
+            <input id="adminMsgInput" type="text" placeholder="Gift message" value="Admin Gift" class="bg-black/60 border border-purple-500/40 rounded-xl px-3 py-2 text-sm text-white">
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="adminModifyBalance('add')" class="px-3.5 py-2 rounded-xl bg-emerald-600/80 hover:bg-emerald-500 text-xs font-bold text-white">+ Add Direct</button>
+            <button onclick="adminModifyBalance('sub')" class="px-3.5 py-2 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-xs font-bold text-white">- Subtract Direct</button>
+            <button onclick="adminModifyBalance('set')" class="px-3.5 py-2 rounded-xl bg-amber-600/80 hover:bg-amber-500 text-xs font-bold text-white">= Set Exact</button>
+            <button onclick="adminSendGift()" class="neon-btn px-4 py-2 rounded-xl text-xs font-bold text-white">📬 Send as Mailbox Gift</button>
+            <button onclick="adminResetPlayerWheel()" class="px-3.5 py-2 rounded-xl bg-purple-900/70 border border-purple-400/40 hover:bg-purple-800 text-xs font-bold text-purple-100">🔄 Reset Player Wheel</button>
+          </div>
+          <div id="adminPlayersSummary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-2"></div>
+        </div>
+
+        <!-- 2. Task Management & Pending Approvals -->
+        <div class="bg-black/35 border border-purple-500/25 rounded-2xl p-4 space-y-4">
+          <h3 class="font-orbitron text-sm sm:text-base font-bold text-purple-200">📋 Task Management & Approvals</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input id="newTaskTitle" type="text" placeholder="Task title" class="bg-black/60 border border-purple-500/40 rounded-xl px-3 py-2 text-sm text-white">
+            <input id="newTaskDesc" type="text" placeholder="Task description" class="bg-black/60 border border-purple-500/40 rounded-xl px-3 py-2 text-sm text-white">
+            <input id="newTaskDia" type="number" min="0" placeholder="Reward Diamonds" class="bg-black/60 border border-purple-500/40 rounded-xl px-3 py-2 text-sm text-white">
+            <input id="newTaskPts" type="number" min="0" placeholder="Reward Points" class="bg-black/60 border border-purple-500/40 rounded-xl px-3 py-2 text-sm text-white">
+          </div>
+          <button onclick="adminCreateTask()" class="neon-btn px-4 py-2 rounded-xl text-xs font-bold text-white">+ Create Task</button>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <div>
+              <h4 class="text-xs font-bold uppercase text-amber-300 mb-2">Pending Player Claims</h4>
+              <div id="adminPendingClaims" class="space-y-2"></div>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold uppercase text-purple-300 mb-2">Active Tasks</h4>
+              <div id="adminTasksList" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Wheel Item Manager (13 Items) -->
+        <div class="bg-black/35 border border-purple-500/25 rounded-2xl p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-orbitron text-sm sm:text-base font-bold text-purple-200">🎡 Wheel Item Manager (13 Items)</h3>
+            <button onclick="adminSaveWheelItems()" class="neon-btn px-4 py-2 rounded-xl text-xs font-bold text-white">💾 Save Wheel Items</button>
+          </div>
+          <div id="adminWheelEditor" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- 4. Danger Zone -->
+        <div class="bg-rose-950/30 border border-rose-500/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-orbitron text-sm font-bold text-rose-300">⚠️ Reset All App Data</h3>
+            <p class="text-xs text-rose-200/70">Deletes all players, balances, tasks, and resets wheel items.</p>
+          </div>
+          <button onclick="adminResetAllData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">
+            Factory Reset Everything
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Switch Account / Create Player Modal -->
+  <div id="switchModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl w-full max-w-md p-5 sm:p-6 animate-pop space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-orbitron text-lg font-bold text-white">🔄 Switch Account</h3>
+        <button onclick="closeModal('switchModal')" class="text-purple-300 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <p class="text-xs text-purple-200/80">Click a player name to enter their PIN and unlock their account.</p>
+
+      <div id="playerSwitchList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+
+      <div class="border-t border-purple-500/30 pt-4 space-y-2.5">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-purple-300">+ Create New Player (Starts with 0 💎 / 0 ⭐)</h4>
+        <div class="flex gap-2">
+          <input id="newPlayerName" type="text" placeholder="Player Name" class="flex-1 bg-black/50 border border-purple-500/40 rounded-xl px-3 py-2 text-sm text-white">
+          <input id="newPlayerPin" type="password" maxlength="6" placeholder="PIN" class="w-24 bg-black/50 border border-purple-500/40 rounded-xl px-3 py-2 text-sm text-white text-center">
+        </div>
+        <button onclick="createPlayer()" class="neon-btn w-full py-2.5 rounded-xl text-sm font-bold text-white">
+          Create Player
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Prompt Modal (Reusable for Player Switch & Admin) -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl w-full max-w-xs p-6 animate-pop space-y-4 text-center">
+      <div class="text-4xl">🔐</div>
+      <h3 id="pinModalTitle" class="font-orbitron text-base font-bold text-white">Enter PIN</h3>
+      <p id="pinModalSubtitle" class="text-xs text-purple-200/80">Enter PIN to continue</p>
+      <input id="pinModalInput" type="password" inputmode="numeric" placeholder="••••" class="w-full bg-black/60 border border-purple-400/50 rounded-xl px-4 py-3 text-center text-xl tracking-widest text-white focus:outline-none focus:border-fuchsia-400">
+      <p id="pinModalError" class="hidden text-xs text-rose-400 font-semibold">Incorrect PIN! Access denied.</p>
+      <div class="flex gap-2">
+        <button onclick="closeModal('pinModal')" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white">Cancel</button>
+        <button onclick="submitPinModal()" class="flex-1 neon-btn py-2.5 rounded-xl text-xs font-bold text-white">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Winner Popup Modal -->
+  <div id="winnerModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl w-full max-w-sm p-6 animate-pop text-center space-y-4 border-2 border-amber-400/70">
+      <div class="text-xs uppercase tracking-widest font-bold text-amber-300">🎉 Congratulations!</div>
+      <div id="winnerEmoji" class="text-6xl">🏆</div>
+      <h3 id="winnerName" class="font-orbitron text-xl font-black text-white neon-text">Item Name</h3>
+      <p id="winnerBadge" class="hidden inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-bold">
+        GRAND PRIZE
+      </p>
+      <button onclick="closeModal('winnerModal')" class="neon-btn w-full py-3 rounded-xl font-bold text-white">
+        Awesome!
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden px-5 py-3 rounded-2xl glass border border-purple-400/60 text-sm font-semibold text-white shadow-2xl"></div>
+
+  <script>
+    /*************************************************************
+     * AR LUCK ROYAL - COMPLETE CLIENT-SIDE APPLICATION
+     *************************************************************/
+    const STORAGE_KEY = 'ar_luck_royal_v1';
+    const ADMIN_PIN = '231015';
+    const SPIN_COSTS = [9, 19, 49, 99, 199, 399, 599, 799, 999, 1299, 1499, 1999, 2999];
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    const TOPUP_PACKS = [
+      { id: 't1', points: 349, diamonds: 200, label: 'Starter Pack', icon: '💎' },
+      { id: 't2', points: 710, diamonds: 500, label: 'Value Pack', icon: '🔷' },
+      { id: 't3', points: 1000, diamonds: 800, label: 'Pro Pack', icon: '💠' },
+      { id: 't4', points: 1500, diamonds: 1600, label: 'Mega Pack', icon: '👑' }
+    ];
+
+    const MEMBERSHIPS = [
+      {
+        id: 'm1',
+        name: 'Membership 1 (Elite)',
+        costPoints: 2000,
+        totalDiamonds: 2500,
+        schedule: [500, 500, 500, 500, 500],
+        color: 'from-purple-600 to-indigo-500'
+      },
+      {
+        id: 'm2',
+        name: 'Membership 2 (Royal)',
+        costPoints: 3000,
+        totalDiamonds: 4000,
+        schedule: [100, 1000, 1000, 1000, 900],
+        color: 'from-fuchsia-600 to-amber-500'
+      }
+    ];
+
+    const DEFAULT_WHEEL_ITEMS = [
+      { id: 0, name: 'Neon Demon Bundle', icon: '👹', grand: true },
+      { id: 1, name: 'Void Katana Skin', icon: '⚔️', grand: true },
+      { id: 2, name: 'Cyber Wings Pack', icon: '🦋', grand: false },
+      { id: 3, name: 'Shadow Mask', icon: '🎭', grand: false },
+      { id: 4, name: 'Purple Flare Crate', icon: '🎁', grand: false },
+      { id: 5, name: 'Galaxy Parachute', icon: '🪂', grand: false },
+      { id: 6, name: 'Plasma Grenade', icon: '💣', grand: false },
+      { id: 7, name: 'Royale Voucher', icon: '🎫', grand: false },
+      { id: 8, name: 'Neon Hoverboard', icon: '🛹', grand: false },
+      { id: 9, name: 'Starlight Emote', icon: '🕺', grand: false },
+      { id: 10, name: 'Dragon Banner', icon: '🚩', grand: false },
+      { id: 11, name: 'Magic Cube Frag', icon: '🔮', grand: false },
+      { id: 12, name: 'AR Crown Helmet', icon: '👑', grand: false }
+    ];
+
+    let state = {
+      players: [],
+      currentPlayerId: null,
+      wheelItems: JSON.parse(JSON.stringify(DEFAULT_WHEEL_ITEMS)),
+      tasks: [
+        { id: 'task_1', title: 'Daily Check-In', desc: 'Log in and spin the wheel or check tasks.', diamonds: 50, points: 100 },
+        { id: 'task_2', title: 'Invite a Friend', desc: 'Create or invite a friend to play AR Luck Royal.', diamonds: 100, points: 250 }
+      ],
+      taskClaims: [], // { id, taskId, playerId, status: 'pending' | 'approved' }
+      soundOn: true
+    };
+
+    let adminUnlocked = false;
+    let isSpinning = false;
+    let removeMode = false;
+    let pinCallback = null;
+    let audioCtx = null;
+
+    // ---------- SOUND ENGINE (Web Audio API) ----------
+    function playTone(freq = 440, dur = 0.08, type = 'sine', vol = 0.08) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = vol;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById('soundToggleBtn').textContent = state.soundOn ? '🔊' : '🔇';
+      saveState();
+    }
+
+    // ---------- STORAGE ----------
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+      if (!Array.isArray(state.wheelItems) || state.wheelItems.length !== 13) {
+        state.wheelItems = JSON.parse(JSON.stringify(DEFAULT_WHEEL_ITEMS));
+      }
+      if (!state.players || state.players.length === 0) {
+        // Seed one demo player with 0 diamonds and 0 points
+        const demo = createPlayerObj('Player 1', '1234');
+        state.players = [demo];
+        state.currentPlayerId = demo.id;
+        saveState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function createPlayerObj(name, pin) {
+      return {
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: name.trim(),
+        pin: pin.trim(),
+        diamonds: 0, // Always starts with 0
+        points: 0,   // Always starts with 0
+        mailbox: [], // { id, from, message, diamonds, points, claimed, ts }
+        wonItems: [], // { itemId, name, icon, grand }
+        removedItemIds: [],
+        spinCount: 0,
+        memberships: {} // m1: { active, claimedDays, nextClaimAt }
+      };
+    }
+
+    function getCurrentPlayer() {
+      return state.players.find(p => p.id === state.currentPlayerId) || null;
+    }
+
+    // ---------- UI HELPERS ----------
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-2xl glass border text-sm font-semibold shadow-2xl animate-pop ${isError ? 'border-rose-500 text-rose-200' : 'border-purple-400 text-white'}`;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function switchTab(tab) {
+      if (tab === 'admin' && !adminUnlocked) {
+        openAdminTab();
+        return;
+      }
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      renderAll();
+    }
+
+    // ---------- PIN MODAL ----------
+    function openPinModal(title, subtitle, onSuccess) {
+      document.getElementById('pinModalTitle').textContent = title;
+      document.getElementById('pinModalSubtitle').textContent = subtitle;
+      document.getElementById('pinModalInput').value = '';
+      document.getElementById('pinModalError').classList.add('hidden');
+      pinCallback = onSuccess;
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('pinModalInput').focus(), 100);
+    }
+
+    function submitPinModal() {
+      const entered = document.getElementById('pinModalInput').value.trim();
+      if (pinCallback && pinCallback(entered)) {
+        closeModal('pinModal');
+        playTone(660, 0.12);
+      } else {
+        document.getElementById('pinModalError').classList.remove('hidden');
+        playTone(180, 0.18, 'sawtooth');
+      }
+    }
+
+    document.getElementById('pinModalInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') submitPinModal();
+    });
+
+    // ---------- PLAYER SWITCH & CREATE ----------
+    function openSwitchModal() {
+      renderSwitchList();
+      document.getElementById('switchModal').classList.remove('hidden');
+    }
+
+    function renderSwitchList() {
+      const list = document.getElementById('playerSwitchList');
+      if (state.players.length === 0) {
+        list.innerHTML = `<p class="text-xs text-purple-300/70 text-center py-4">No players yet.</p>`;
+        return;
+      }
+      list.innerHTML = state.players.map(p => {
+        const isCurrent = p.id === state.currentPlayerId;
+        return `
+          <button onclick="requestSwitchTo('${p.id}')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl border transition ${isCurrent ? 'bg-purple-700/40 border-purple-400' : 'bg-black/40 border-purple-500/25 hover:bg-purple-900/40'}">
+            <div class="text-left">
+              <div class="text-sm font-bold text-white flex items-center gap-2">
+                ${escapeHtml(p.name)}
+                ${isCurrent ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-300">Active</span>' : ''}
+              </div>
+              <div class="text-[11px] text-purple-300/80">💎 ${p.diamonds} &nbsp;|&nbsp; ⭐ ${p.points}</div>
+            </div>
+            <span class="text-xs text-purple-300">🔒 PIN</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function requestSwitchTo(playerId) {
+      const target = state.players.find(p => p.id === playerId);
+      if (!target) return;
+      closeModal('switchModal');
+      openPinModal(
+        `Unlock ${target.name}`,
+        `Enter the PIN for ${target.name} to switch account.`,
+        (entered) => {
+          if (entered === target.pin) {
+            state.currentPlayerId = target.id;
+            saveState();
+            renderAll();
+            showToast(`Switched to ${target.name}!`);
+            return true;
+          }
+          return false;
+        }
+      );
+    }
+
+    function createPlayer() {
+      const name = document.getElementById('newPlayerName').value.trim();
+      const pin = document.getElementById('newPlayerPin').value.trim();
+      if (!name) return showToast('Please enter a player name.', true);
+      if (pin.length < 4) return showToast('PIN must be at least 4 digits.', true);
+      if (state.players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+        return showToast('Player name already exists.', true);
+      }
+      const p = createPlayerObj(name, pin);
+      state.players.push(p);
+      state.currentPlayerId = p.id;
+      document.getElementById('newPlayerName').value = '';
+      document.getElementById('newPlayerPin').value = '';
+      saveState();
+      closeModal('switchModal');
+      renderAll();
+      showToast(`Account "${p.name}" created with 0 💎 & 0 ⭐!`);
+    }
+
+    // ---------- FADED WHEEL ----------
+    function toggleRemoveMode() {
+      const p = getCurrentPlayer();
+      if (!p || isSpinning) return;
+      if (p.spinCount > 0) return showToast('Cannot remove items after spinning has started.', true);
+      removeMode = !removeMode;
+      renderWheel();
+    }
+
+    function handleSlotClick(itemId) {
+      const p = getCurrentPlayer();
+      if (!p || isSpinning || !removeMode) return;
+      if (p.removedItemIds.includes(itemId)) {
+        p.removedItemIds = p.removedItemIds.filter(id => id !== itemId);
+      } else {
+        if (p.removedItemIds.length >= 2) return showToast('You can only remove up to 2 items.', true);
+        p.removedItemIds.push(itemId);
+      }
+      saveState();
+      renderWheel();
+    }
+
+    function renderWheel() {
+      const p = getCurrentPlayer();
+      const grid = document.getElementById('wheelGrid');
+      const wonIds = p ? p.wonItems.map(w => w.itemId) : [];
+      const removedIds = p ? p.removedItemIds : [];
+
+      document.getElementById('removedCount').textContent = removedIds.length;
+      const removeBtn = document.getElementById('toggleRemoveModeBtn');
+      removeBtn.classList.toggle('ring-2', removeMode);
+      removeBtn.classList.toggle('ring-rose-400', removeMode);
+
+      const availableCount = state.wheelItems.filter(it => !wonIds.includes(it.id) && !removedIds.includes(it.id)).length;
+      document.getElementById('spinsLeft').textContent = availableCount;
+
+      const spinIdx = p ? p.spinCount : 0;
+      const nextCost = SPIN_COSTS[spinIdx] ?? SPIN_COSTS[SPIN_COSTS.length - 1];
+      document.getElementById('nextSpinCost').textContent = availableCount > 0 ? nextCost : 'DONE';
+      document.getElementById('nextSpinNum').textContent = Math.min(spinIdx + 1, 13);
+
+      document.getElementById('spinBtn').disabled = !p || availableCount === 0 || isSpinning;
+
+      grid.innerHTML = state.wheelItems.map(it => {
+        const isWon = wonIds.includes(it.id);
+        const isRemoved = removedIds.includes(it.id);
+        return `
+          <div id="slot-${it.id}" onclick="handleSlotClick(${it.id})"
+            class="wheel-slot relative glass rounded-2xl p-3 flex flex-col items-center justify-center text-center min-h-[108px] cursor-pointer
+            ${it.grand ? 'grand-glow' : ''}
+            ${isWon ? 'won-slot' : ''}
+            ${isRemoved ? 'removed-slot' : ''}
+            ${removeMode && !isWon ? 'ring-1 ring-rose-400/70' : ''}">
+            ${it.grand ? '<span class="absolute top-1.5 right-1.5 text-[9px] px-1.5 py-0.5 rounded-full bg-amber-400 text-black font-black">GRAND</span>' : ''}
+            ${isWon ? '<span class="absolute top-1.5 left-1.5 text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500 text-black font-black">WON</span>' : ''}
+            ${isRemoved ? '<span class="absolute top-1.5 left-1.5 text-[9px] px-1.5 py-0.5 rounded-full bg-rose-500 text-white font-black">REMOVED</span>' : ''}
+            <div class="text-3xl mb-1">${it.icon}</div>
+            <div class="text-xs font-semibold text-white leading-tight">${escapeHtml(it.name)}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Inventory
+      const inv = document.getElementById('inventoryGrid');
+      if (!p || p.wonItems.length === 0) {
+        inv.innerHTML = `<p class="col-span-full text-xs text-purple-300/70">No items won yet. Spin the Faded Wheel!</p>`;
+      } else {
+        inv.innerHTML = p.wonItems.map(w => `
+          <div class="bg-black/40 border ${w.grand ? 'border-amber-400/70' : 'border-purple-500/30'} rounded-xl p-2.5 text-center">
+            <div class="text-2xl">${w.icon}</div>
+            <div class="text-[11px] font-semibold text-white truncate">${escapeHtml(w.name)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function startSpin() {
+      const p = getCurrentPlayer();
+      if (!p || isSpinning) return;
+      removeMode = false;
+
+      const wonIds = p.wonItems.map(w => w.itemId);
+      const available = state.wheelItems.filter(it => !wonIds.includes(it.id) && !p.removedItemIds.includes(it.id));
+      if (available.length === 0) return showToast('All items have been won!', true);
+
+      const cost = SPIN_COSTS[p.spinCount] ?? SPIN_COSTS[SPIN_COSTS.length - 1];
+      if (p.diamonds < cost) {
+        playTone(160, 0.2, 'sawtooth');
+        return showToast(`Insufficient Diamonds! Need 💎 ${cost}`, true);
+      }
+
+      p.diamonds -= cost;
+      isSpinning = true;
+      saveState();
+      renderAll();
+
+      const winner = available[Math.floor(Math.random() * available.length)];
+      const totalSteps = 22 + Math.floor(Math.random() * 10);
+      let step = 0;
+
+      function tick() {
+        document.querySelectorAll('.wheel-slot').forEach(el => el.classList.remove('active-highlight'));
+        const current = (step === totalSteps)
+          ? winner
+          : available[step % available.length];
+        const el = document.getElementById('slot-' + current.id);
+        if (el) el.classList.add('active-highlight');
+        playTone(300 + (step * 15), 0.04, 'triangle', 0.05);
+
+        if (step < totalSteps) {
+          step++;
+          const delay = step > totalSteps - 6 ? 180 + (step - (totalSteps - 6)) * 55 : 65;
+          setTimeout(tick, delay);
+        } else {
+          setTimeout(() => {
+            p.wonItems.push({ itemId: winner.id, name: winner.name, icon: winner.icon, grand: winner.grand });
+            p.spinCount += 1;
+            isSpinning = false;
+            saveState();
+            renderAll();
+            playTone(784, 0.16);
+            setTimeout(() => playTone(1046, 0.25), 140);
+
+            document.getElementById('winnerEmoji').textContent = winner.icon;
+            document.getElementById('winnerName').textContent = winner.name;
+            document.getElementById('winnerBadge').classList.toggle('hidden', !winner.grand);
+            document.getElementById('winnerModal').classList.remove('hidden');
+          }, 350);
+        }
+      }
+      tick();
+    }
+
+    // ---------- TOP-UP & MEMBERSHIPS ----------
+    function renderTopUps() {
+      const p = getCurrentPlayer();
+      const grid = document.getElementById('topupPacksGrid');
+      grid.innerHTML = TOPUP_PACKS.map(pk => {
+        const canAfford = p && p.points >= pk.points;
+        return `
+          <div class="bg-black/40 border border-purple-500/35 rounded-2xl p-4 flex flex-col items-center text-center gap-2 hover:border-purple-400 transition">
+            <div class="text-4xl">${pk.icon}</div>
+            <div class="text-xs uppercase tracking-wider text-purple-300">${pk.label}</div>
+            <div class="font-orbitron text-2xl font-black text-cyan-300">💎 ${pk.diamonds}</div>
+            <div class="text-xs text-amber-300 font-semibold">Cost: ⭐ ${pk.points} Points</div>
+            <button onclick="buyTopUp('${pk.id}')" ${canAfford ? '' : 'disabled'}
+              class="neon-btn w-full mt-2 py-2.5 rounded-xl text-xs font-bold text-white">
+              ${canAfford ? 'Top-Up Now' : 'Need More Points'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const memGrid = document.getElementById('membershipsGrid');
+      const now = Date.now();
+      memGrid.innerHTML = MEMBERSHIPS.map(m => {
+        const sub = p && p.memberships && p.memberships[m.id] ? p.memberships[m.id] : null;
+        const active = sub && sub.active && sub.claimedDays < 5;
+        const canClaimToday = active && now >= (sub.nextClaimAt || 0);
+        const remainingMs = active && !canClaimToday ? Math.max(0, sub.nextClaimAt - now) : 0;
+        const progressPct = sub ? (sub.claimedDays / 5) * 100 : 0;
+
+        return `
+          <div class="bg-black/40 border border-purple-500/40 rounded-2xl p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-orbitron text-base font-bold text-white">${m.name}</h3>
+                <p class="text-xs text-purple-200/80">Total: <span class="text-cyan-300 font-bold">💎 ${m.totalDiamonds}</span> over 5 days</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-gradient-to-r ${m.color} text-xs font-bold text-white">⭐ ${m.costPoints}</span>
+            </div>
+
+            <!-- Day by Day Pills -->
+            <div class="grid grid-cols-5 gap-1.5">
+              ${m.schedule.map((amt, i) => {
+                const claimed = sub && i < sub.claimedDays;
+                const isNext = active && i === sub.claimedDays;
+                return `
+                  <div class="rounded-xl p-2 text-center border text-[11px] ${claimed ? 'bg-emerald-900/40 border-emerald-400/60 text-emerald-200' : isNext ? 'bg-purple-700/40 border-fuchsia-400 text-white' : 'bg-black/50 border-purple-500/20 text-purple-300/70'}">
+                    <div class="font-bold">D${i + 1}</div>
+                    <div>💎${amt}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2 rounded-full bg-black/60 overflow-hidden">
+              <div class="h-full bg-gradient-to-r ${m.color} transition-all" style="width:${progressPct}%"></div>
+            </div>
+
+            ${!active ? `
+              <button onclick="activateMembership('${m.id}')" ${p && p.points >= m.costPoints ? '' : 'disabled'} class="neon-btn w-full py-2.5 rounded-xl text-sm font-bold text-white">
+                ${p && p.points >= m.costPoints ? `Activate (⭐ ${m.costPoints} Points)` : `Need ⭐ ${m.costPoints} Points`}
+              </button>
+            ` : canClaimToday ? `
+              <button onclick="claimMembershipDay('${m.id}')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-black font-black text-sm shadow-lg shadow-emerald-500/30 hover:brightness-110 transition">
+                🎉 Claim Day ${sub.claimedDays + 1} (💎 ${m.schedule[sub.claimedDays]})
+              </button>
+            ` : `
+              <div class="text-center py-2.5 rounded-xl bg-black/50 border border-purple-500/30 text-xs font-mono text-amber-300">
+                ⏳ Next claim in: <span class="font-bold countdown-timer" data-target="${sub.nextClaimAt}">${formatCountdown(remainingMs)}</span>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buyTopUp(packId) {
+      const p = getCurrentPlayer();
+      const pk = TOPUP_PACKS.find(x => x.id === packId);
+      if (!p || !pk) return;
+      if (p.points < pk.points) return showToast('Not enough Points for this Top-Up!', true);
+      p.points -= pk.points;
+      p.diamonds += pk.diamonds;
+      saveState();
+      renderAll();
+      playTone(720, 0.14);
+      showToast(`Top-Up successful! +💎 ${pk.diamonds} Diamonds added.`);
+    }
+
+    function activateMembership(memId) {
+      const p = getCurrentPlayer();
+      const m = MEMBERSHIPS.find(x => x.id === memId);
+      if (!p || !m) return;
+      if (p.points < m.costPoints) return showToast('Insufficient Points to activate!', true);
+      p.points -= m.costPoints;
+      if (!p.memberships) p.memberships = {};
+      p.memberships[m.id] = { active: true, claimedDays: 0, nextClaimAt: 0 };
+      saveState();
+      renderAll();
+      playTone(680, 0.15);
+      showToast(`${m.name} activated! Claim Day 1 now.`);
+    }
+
+    function claimMembershipDay(memId) {
+      const p = getCurrentPlayer();
+      const m = MEMBERSHIPS.find(x => x.id === memId);
+      if (!p || !m) return;
+      const sub = p.memberships[m.id];
+      if (!sub || !sub.active || sub.claimedDays >= 5) return;
+      if (Date.now() < (sub.nextClaimAt || 0)) return showToast('24h timer has not finished yet.', true);
+
+      const reward = m.schedule[sub.claimedDays];
+      p.diamonds += reward;
+      sub.claimedDays += 1;
+      if (sub.claimedDays >= 5) {
+        sub.active = false;
+        sub.nextClaimAt = 0;
+      } else {
+        sub.nextClaimAt = Date.now() + DAY_MS;
+      }
+      saveState();
+      renderAll();
+      playTone(880, 0.18);
+      showToast(`Claimed 💎 ${reward} Diamonds! 24h timer started for next day.`);
+    }
+
+    function formatCountdown(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    setInterval(() => {
+      let needsRefresh = false;
+      document.querySelectorAll('.countdown-timer').forEach(el => {
+        const target = Number(el.dataset.target || 0);
+        const rem = target - Date.now();
+        if (rem <= 0) {
+          needsRefresh = true;
+        } else {
+          el.textContent = formatCountdown(rem);
+        }
+      });
+      if (needsRefresh) renderTopUps();
+    }, 1000);
+
+    // ---------- TASKS ----------
+    function renderTasks() {
+      const p = getCurrentPlayer();
+      const el = document.getElementById('tasksList');
+      if (state.tasks.length === 0) {
+        el.innerHTML = `<p class="text-xs text-purple-300/70">No tasks available right now.</p>`;
+        return;
+      }
+      el.innerHTML = state.tasks.map(t => {
+        const claim = p ? state.taskClaims.find(c => c.taskId === t.id && c.playerId === p.id) : null;
+        return `
+          <div class="bg-black/40 border border-purple-500/35 rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-white text-sm sm:text-base">${escapeHtml(t.title)}</h3>
+              <p class="text-xs text-purple-200/80 mt-1">${escapeHtml(t.desc)}</p>
+              <div class="flex items-center gap-3 mt-2 text-xs font-bold">
+                <span class="text-cyan-300">💎 ${t.diamonds}</span>
+                <span class="text-amber-300">⭐ ${t.points}</span>
+              </div>
+            </div>
+            ${claim ? `
+              <div class="px-3 py-2 rounded-xl text-center text-xs font-bold ${claim.status === 'approved' ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-400/40' : 'bg-amber-900/40 text-amber-300 border border-amber-400/40'}">
+                ${claim.status === 'approved' ? '✅ Approved & Sent to Mailbox' : '⏳ Pending Admin Verification'}
+              </div>
+            ` : `
+              <button onclick="claimTask('${t.id}')" class="neon-btn w-full py-2.5 rounded-xl text-xs font-bold text-white">
+                Claim Task
+              </button>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function claimTask(taskId) {
+      const p = getCurrentPlayer();
+      if (!p) return;
+      if (state.taskClaims.some(c => c.taskId === taskId && c.playerId === p.id)) return;
+      state.taskClaims.push({
+        id: 'tc_' + Date.now(),
+        taskId,
+        playerId: p.id,
+        status: 'pending'
+      });
+      saveState();
+      renderAll();
+      playTone(580, 0.1);
+      showToast('Task claimed! Waiting for Admin approval.');
+    }
+
+    // ---------- PLAYER-TO-PLAYER GIFTING ----------
+    function renderGiftTab() {
+      const p = getCurrentPlayer();
+      const sel = document.getElementById('giftRecipient');
+      const others = state.players.filter(x => !p || x.id !== p.id);
+      if (others.length === 0) {
+        sel.innerHTML = `<option value="">No other players registered yet</option>`;
+      } else {
+        sel.innerHTML = others.map(x => `<option value="${x.id}">${escapeHtml(x.name)}</option>`).join('');
+      }
+    }
+
+    function sendPlayerGift() {
+      const p = getCurrentPlayer();
+      if (!p) return;
+      const recipientId = document.getElementById('giftRecipient').value;
+      const dia = Math.max(0, Math.floor(Number(document.getElementById('giftDiamonds').value) || 0));
+      const pts = Math.max(0, Math.floor(Number(document.getElementById('giftPoints').value) || 0));
+      const msg = document.getElementById('giftMessage').value.trim() || `Gift from ${p.name}`;
+
+      if (!recipientId) return showToast('Please select a recipient player.', true);
+      if (dia === 0 && pts === 0) return showToast('Enter Diamonds or Points to gift.', true);
+      if (dia > p.diamonds) return showToast('Insufficient Diamonds!', true);
+      if (pts > p.points) return showToast('Insufficient Points!', true);
+
+      const target = state.players.find(x => x.id === recipientId);
+      if (!target) return;
+
+      p.diamonds -= dia;
+      p.points -= pts;
+      target.mailbox.unshift({
+        id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        from: p.name,
+        message: msg,
+        diamonds: dia,
+        points: pts,
+        claimed: false,
+        ts: Date.now()
+      });
+
+      document.getElementById('giftDiamonds').value = 0;
+      document.getElementById('giftPoints').value = 0;
+      document.getElementById('giftMessage').value = '';
+      saveState();
+      renderAll();
+      playTone(700, 0.14);
+      showToast(`Sent 💎 ${dia} & ⭐ ${pts} to ${target.name}'s Mailbox!`);
+    }
+
+    // ---------- MAILBOX ----------
+    function renderMailbox() {
+      const p = getCurrentPlayer();
+      const list = document.getElementById('mailboxList');
+      const badge = document.getElementById('mailBadge');
+      const unclaimed = p ? p.mailbox.filter(m => !m.claimed).length : 0;
+      if (unclaimed > 0) {
+        badge.textContent = unclaimed;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      if (!p || p.mailbox.length === 0) {
+        list.innerHTML = `<p class="text-xs text-purple-300/70 text-center py-6">Your mailbox is empty.</p>`;
+        return;
+      }
+
+      list.innerHTML = p.mailbox.map(m => `
+        <div class="bg-black/40 border ${m.claimed ? 'border-purple-500/20 opacity-60' : 'border-purple-400/50'} rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs text-purple-300 font-semibold">From: <span class="text-white">${escapeHtml(m.from)}</span></div>
+            <div class="text-sm font-bold text-white mt-0.5">${escapeHtml(m.message)}</div>
+            <div class="flex items-center gap-3 mt-1.5 text-xs font-bold">
+              ${m.diamonds > 0 ? `<span class="text-cyan-300">💎 +${m.diamonds}</span>` : ''}
+              ${m.points > 0 ? `<span class="text-amber-300">⭐ +${m.points}</span>` : ''}
+            </div>
+          </div>
+          ${m.claimed
+            ? `<span class="text-xs font-bold text-emerald-400">✅ Claimed</span>`
+            : `<button onclick="claimMail('${m.id}')" class="neon-btn px-4 py-2 rounded-xl text-xs font-bold text-white">Claim</button>`
+          }
+        </div>
+      `).join('');
+    }
+
+    function claimMail(mailId) {
+      const p = getCurrentPlayer();
+      if (!p) return;
+      const m = p.mailbox.find(x => x.id === mailId);
+      if (!m || m.claimed) return;
+      m.claimed = true;
+      p.diamonds += m.diamonds;
+      p.points += m.points;
+      saveState();
+      renderAll();
+      playTone(820, 0.14);
+      showToast(`Claimed 💎 ${m.diamonds} & ⭐ ${m.points}!`);
+    }
+
+    function claimAllMail() {
+      const p = getCurrentPlayer();
+      if (!p) return;
+      let totalD = 0, totalP = 0, count = 0;
+      p.mailbox.forEach(m => {
+        if (!m.claimed) {
+          m.claimed = true;
+          totalD += m.diamonds;
+          totalP += m.points;
+          count++;
+        }
+      });
+      if (count === 0) return showToast('Nothing to claim.', true);
+      p.diamonds += totalD;
+      p.points += totalP;
+      saveState();
+      renderAll();
+      playTone(880, 0.18);
+      showToast(`Claimed all! +💎 ${totalD} & +⭐ ${totalP}`);
+    }
+
+    // ---------- ADMIN PANEL ----------
+    function openAdminTab() {
+      if (adminUnlocked) {
+        switchTab('admin');
+        return;
+      }
+      openPinModal('Admin Panel Access', 'Enter Admin PIN to unlock controls.', (entered) => {
+        if (entered === ADMIN_PIN) {
+          adminUnlocked = true;
+          switchTab('admin');
+          showToast('Admin Panel Unlocked!');
+          return true;
+        }
+        return false;
+      });
+    }
+
+    function lockAdmin() {
+      adminUnlocked = false;
+      switchTab('wheel');
+      showToast('Admin Panel Locked.');
+    }
+
+    function renderAdminPanel() {
+      if (!adminUnlocked) return;
+      const sel = document.getElementById('adminPlayerSelect');
+      sel.innerHTML = state.players.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (💎${p.diamonds} | ⭐${p.points})</option>`).join('');
+
+      document.getElementById('adminPlayersSummary').innerHTML = state.players.map(p => `
+        <div class="bg-black/50 border border-purple-500/25 rounded-xl px-3 py-2 text-xs flex items-center justify-between">
+          <span class="font-bold text-white">${escapeHtml(p.name)} <span class="text-purple-400 font-normal">(PIN: ${escapeHtml(p.pin)})</span></span>
+          <span><span class="text-cyan-300 font-bold">💎${p.diamonds}</span> | <span class="text-amber-300 font-bold">⭐${p.points}</span></span>
+        </div>
+      `).join('');
+
+      // Pending task claims
+      const pending = state.taskClaims.filter(c => c.status === 'pending');
+      const pendEl = document.getElementById('adminPendingClaims');
+      if (pending.length === 0) {
+        pendEl.innerHTML = `<p class="text-xs text-purple-300/60">No pending claims.</p>`;
+      } else {
+        pendEl.innerHTML = pending.map(c => {
+          const pl = state.players.find(x => x.id === c.playerId);
+          const tk = state.tasks.find(x => x.id === c.taskId);
+          if (!pl || !tk) return '';
+          return `
+            <div class="bg-black/50 border border-amber-500/35 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="font-bold text-white">${escapeHtml(pl.name)} ➔ ${escapeHtml(tk.title)}</div>
+                <div class="text-amber-300">Reward: 💎${tk.diamonds} | ⭐${tk.points}</div>
+              </div>
+              <button onclick="adminApproveClaim('${c.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-white">Approve</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Active tasks
+      document.getElementById('adminTasksList').innerHTML = state.tasks.map(t => `
+        <div class="bg-black/50 border border-purple-500/25 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-bold text-white">${escapeHtml(t.title)}</div>
+            <div class="text-purple-300">💎${t.diamonds} | ⭐${t.points}</div>
+          </div>
+          <button onclick="adminDeleteTask('${t.id}')" class="px-2.5 py-1 rounded-lg bg-rose-800/70 hover:bg-rose-700 text-white font-bold">Delete</button>
+        </div>
+      `).join('');
+
+      // Wheel item editor
+      document.getElementById('adminWheelEditor').innerHTML = state.wheelItems.map((it, idx) => `
+        <div class="bg-black/50 border border-purple-500/25 rounded-xl p-2.5 flex items-center gap-2">
+          <input id="wi-icon-${idx}" value="${escapeHtml(it.icon)}" class="w-11 bg-black/70 border border-purple-500/40 rounded-lg px-1.5 py-1.5 text-center text-base">
+          <input id="wi-name-${idx}" value="${escapeHtml(it.name)}" class="flex-1 min-w-0 bg-black/70 border border-purple-500/40 rounded-lg px-2 py-1.5 text-xs text-white">
+          <label class="flex items-center gap-1 text-[10px] text-amber-300 whitespace-nowrap cursor-pointer">
+            <input id="wi-grand-${idx}" type="checkbox" ${it.grand ? 'checked' : ''} class="accent-amber-400">
+            GP
+          </label>
+        </div>
+      `).join('');
+    }
+
+    function adminModifyBalance(mode) {
+      const pid = document.getElementById('adminPlayerSelect').value;
+      const p = state.players.find(x => x.id === pid);
+      if (!p) return;
+      const dia = Math.floor(Number(document.getElementById('adminDiaInput').value) || 0);
+      const pts = Math.floor(Number(document.getElementById('adminPtsInput').value) || 0);
+
+      if (mode === 'add') {
+        p.diamonds += dia;
+        p.points += pts;
+      } else if (mode === 'sub') {
+        p.diamonds = Math.max(0, p.diamonds - dia);
+        p.points = Math.max(0, p.points - pts);
+      } else if (mode === 'set') {
+        p.diamonds = Math.max(0, dia);
+        p.points = Math.max(0, pts);
+      }
+      saveState();
+      renderAll();
+      showToast(`Updated ${p.name}'s balance!`);
+    }
+
+    function adminSendGift() {
+      const pid = document.getElementById('adminPlayerSelect').value;
+      const p = state.players.find(x => x.id === pid);
+      if (!p) return;
+      const dia = Math.max(0, Math.floor(Number(document.getElementById('adminDiaInput').value) || 0));
+      const pts = Math.max(0, Math.floor(Number(document.getElementById('adminPtsInput').value) || 0));
+      const msg = document.getElementById('adminMsgInput').value.trim() || 'Admin Gift';
+      p.mailbox.unshift({
+        id: 'm_' + Date.now(),
+        from: 'Admin 🛡️',
+        message: msg,
+        diamonds: dia,
+        points: pts,
+        claimed: false,
+        ts: Date.now()
+      });
+      saveState();
+      renderAll();
+      showToast(`Gift sent to ${p.name}'s Mailbox!`);
+    }
+
+    function adminResetPlayerWheel() {
+      const pid = document.getElementById('adminPlayerSelect').value;
+      const p = state.players.find(x => x.id === pid);
+      if (!p) return;
+      p.wonItems = [];
+      p.removedItemIds = [];
+      p.spinCount = 0;
+      saveState();
+      renderAll();
+      showToast(`Reset Faded Wheel progress for ${p.name}.`);
+    }
+
+    function adminCreateTask() {
+      const title = document.getElementById('newTaskTitle').value.trim();
+      const desc = document.getElementById('newTaskDesc').value.trim() || 'Complete this task to earn rewards.';
+      const diamonds = Math.max(0, Math.floor(Number(document.getElementById('newTaskDia').value) || 0));
+      const points = Math.max(0, Math.floor(Number(document.getElementById('newTaskPts').value) || 0));
+      if (!title) return showToast('Enter a task title.', true);
+      state.tasks.push({ id: 'task_' + Date.now(), title, desc, diamonds, points });
+      document.getElementById('newTaskTitle').value = '';
+      document.getElementById('newTaskDesc').value = '';
+      document.getElementById('newTaskDia').value = '';
+      document.getElementById('newTaskPts').value = '';
+      saveState();
+      renderAll();
+      showToast('Task created!');
+    }
+
+    function adminDeleteTask(taskId) {
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      state.taskClaims = state.taskClaims.filter(c => c.taskId !== taskId);
+      saveState();
+      renderAll();
+      showToast('Task deleted.');
+    }
+
+    function adminApproveClaim(claimId) {
+      const c = state.taskClaims.find(x => x.id === claimId);
+      if (!c) return;
+      const pl = state.players.find(x => x.id === c.playerId);
+      const tk = state.tasks.find(x => x.id === c.taskId);
+      if (!pl || !tk) return;
+      c.status = 'approved';
+      pl.mailbox.unshift({
+        id: 'm_' + Date.now(),
+        from: 'Admin Task Reward 📋',
+        message: `Reward for: ${tk.title}`,
+        diamonds: tk.diamonds,
+        points: tk.points,
+        claimed: false,
+        ts: Date.now()
+      });
+      saveState();
+      renderAll();
+      showToast(`Approved! Reward sent to ${pl.name}'s Mailbox.`);
+    }
+
+    function adminSaveWheelItems() {
+      state.wheelItems = state.wheelItems.map((it, idx) => ({
+        id: idx,
+        icon: document.getElementById('wi-icon-' + idx).value.trim() || '🎁',
+        name: document.getElementById('wi-name-' + idx).value.trim() || `Item ${idx + 1}`,
+        grand: document.getElementById('wi-grand-' + idx).checked
+      }));
+      saveState();
+      renderAll();
+      showToast('Saved all 13 wheel items!');
+    }
+
+    function adminResetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    // ---------- MAIN RENDER ----------
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderAll() {
+      const p = getCurrentPlayer();
+      document.getElementById('navPlayerName').textContent = p ? p.name : 'No Player';
+      document.getElementById('navDiamonds').textContent = p ? p.diamonds : 0;
+      document.getElementById('navPoints').textContent = p ? p.points : 0;
+      document.getElementById('soundToggleBtn').textContent = state.soundOn ? '🔊' : '🔇';
+      document.getElementById('noPlayerBanner').classList.toggle('hidden', !!p);
+
+      renderWheel();
+      renderTopUps();
+      renderTasks();
+      renderGiftTab();
+      renderMailbox();
+      if (adminUnlocked) renderAdminPanel();
+    }
+
+    window.onload = function () {
+      loadState();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
